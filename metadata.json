@@ -1,0 +1,5 @@
+{
+  "name": "Burrows-Wheeler Transform Explorer",
+  "description": "An interactive technical showcase of the Burrows-Wheeler Transform and Socket programming in Python, based on the research by Edoardo Biestro.",
+  "requestFramePermissions": []
+}
