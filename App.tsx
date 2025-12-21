@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Terminal, 
   Cpu, 
@@ -12,288 +12,370 @@ import {
   MousePointer2,
   Box,
   BookOpen,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Server,
+  Activity,
+  Zap,
+  Menu,
+  X
 } from 'lucide-react';
 import { BWTVisualizer } from './components/BWTVisualizer';
 import { PerformanceCharts } from './components/PerformanceCharts';
 import { PYTHON_CODE_BWT, PYTHON_CODE_SERVER, TKINTER_METHODS, BIBLIOGRAPHY } from './constants';
+import ASMRStaticBackground from './components/ui/asmr-background';
 
 const App: React.FC = () => {
-  const SectionHeader = ({ icon: Icon, title, subtitle }: { icon: any, title: string, subtitle: string }) => (
-    <div className="mb-12">
-      <div className="flex items-center gap-3 mb-2">
-        <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400">
-          <Icon size={24} />
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const SectionHeader = ({ icon: Icon, title, subtitle, color = "blue" }: { icon: any, title: string, subtitle: string, color?: string }) => {
+    const colorClasses = {
+      blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+      purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+      emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+    };
+    return (
+      <div className="mb-16 animate-fadeIn">
+        <div className="flex items-center gap-4 mb-4">
+          <div className={`p-4 rounded-2xl border ${colorClasses[color as keyof typeof colorClasses]} shadow-lg shadow-black/20`}>
+            <Icon size={32} strokeWidth={1.5} />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-white uppercase">{title}</h2>
         </div>
-        <h2 className="text-3xl font-extrabold tracking-tight text-white">{title}</h2>
+        <p className="text-slate-400 max-w-3xl text-lg md:text-xl leading-relaxed font-light">{subtitle}</p>
       </div>
-      <p className="text-gray-400 max-w-2xl leading-relaxed">{subtitle}</p>
-    </div>
+    );
+  };
+
+  const NavLink = ({ href, label, onClick }: { href: string, label: string, onClick?: () => void }) => (
+    <a 
+      href={href} 
+      onClick={onClick}
+      className="text-sm font-semibold text-slate-400 hover:text-white transition-all duration-300 relative group flex items-center gap-2"
+    >
+      <span className="w-1 h-1 bg-blue-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></span>
+      {label}
+    </a>
   );
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <header className="relative overflow-hidden pt-20 pb-16 md:pt-32 md:pb-24 px-6 border-b border-gray-800">
-        <div className="absolute top-0 left-0 w-full h-full -z-10 opacity-30">
-           <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600 rounded-full blur-[120px]"></div>
-           <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600 rounded-full blur-[120px]"></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-widest mb-6">
-            <Cpu size={14} /> Laboratorio di Informatica
+    <div className="min-h-screen selection:bg-blue-500/30">
+      {/* Background Interattivo ad Alta Densità */}
+      <ASMRStaticBackground />
+
+      {/* Navigazione Dinamica */}
+      <nav className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 px-6 ${isScrolled ? 'py-4' : 'py-8'}`}>
+        <div className={`max-w-7xl mx-auto flex justify-between items-center transition-all duration-500 px-8 rounded-[2rem] ${isScrolled ? 'glass py-3 shadow-2xl border-white/5' : ''}`}>
+          <div className="flex items-center">
+            <div className="flex flex-col gap-2">
+              <span className="text-white font-black tracking-tighter text-xl block leading-none">Biestro</span>
+              <span className="text-blue-500 text-[11px] font-bold uppercase tracking-[0.3em] block leading-none">BWT - Socket</span>
+            </div>
           </div>
-          <h1 className="text-5xl md:text-7xl font-black mb-6 bg-gradient-to-r from-white via-blue-400 to-purple-500 bg-clip-text text-transparent leading-tight">
-            Trasformata di Burrows-Wheeler <br className="hidden md:block" /> & Socket in Python
-          </h1>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-10 leading-relaxed font-light">
-            Ottimizzazione algoritmi e comunicazione di rete. Implementazione avanzata della BWT per l'elaborazione di messaggi client-server.
-          </p>
-          
-          <div className="flex flex-wrap justify-center gap-6 items-center">
-            <div className="flex items-center gap-3 text-left">
-              <div className="w-12 h-12 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center font-bold text-blue-400">EB</div>
-              <div>
-                <div className="text-white font-semibold">Edoardo Biestro</div>
-                <div className="text-gray-500 text-sm">Autore della ricerca</div>
+
+          {/* Desktop Nav */}
+          <div className="hidden lg:flex items-center gap-10">
+            <NavLink href="#abstract" label="Sintesi" />
+            <NavLink href="#bwt" label="Trasformata" />
+            <NavLink href="#performance" label="Performance" />
+            <NavLink href="#sockets" label="Infrastruttura" />
+            <NavLink href="#bibliography" label="Fonti" />
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/50 border border-slate-800">
+               <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+               <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest font-bold">Python V3.12</span>
+            </div>
+            <button 
+              className="lg:hidden p-2 text-slate-400 hover:text-white transition-colors"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Menu Mobile Overlay */}
+        <div className={`lg:hidden fixed inset-0 z-[-1] bg-slate-950/98 backdrop-blur-xl transition-all duration-500 pt-32 px-10 ${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+          <div className="flex flex-col gap-8 text-3xl font-black tracking-tighter text-slate-500">
+            <a href="#abstract" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white transition-colors">Sintesi</a>
+            <a href="#bwt" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white transition-colors">Trasformata</a>
+            <a href="#performance" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white transition-colors">Benchmark</a>
+            <a href="#sockets" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white transition-colors">Infrastruttura</a>
+            <a href="#bibliography" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white transition-colors">Riferimenti</a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Header */}
+      <header className="relative pt-48 pb-32 px-6 overflow-hidden">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-20 items-center">
+          <div className="lg:col-span-7 z-10 text-center lg:text-left">
+            <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full glass border-white/5 text-blue-400 text-[11px] font-black uppercase tracking-[0.3em] mb-10 mx-auto lg:ml-0">
+              <Zap size={14} className="fill-blue-400" /> Progetto Finale 2025
+            </div>
+            <h1 className="text-7xl md:text-9xl font-black mb-10 tracking-[ -0.05em] leading-[0.9]">
+              <span className="gradient-text block">BURROWS</span>
+              <span className="text-blue-500 block">WHEELER</span>
+            </h1>
+            <p className="text-xl md:text-2xl text-slate-400 max-w-2xl mb-14 leading-relaxed font-light">
+              Un'indagine profonda sull'ottimizzazione del raggruppamento dati e architetture socket distribuite per l'elaborazione di messaggi ad alta efficienza.
+            </p>
+            <div className="flex flex-wrap gap-6 justify-center lg:justify-start">
+              <a href="#bwt" className="px-10 py-5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl transition-all shadow-2xl shadow-blue-900/40 flex items-center gap-3 text-lg group">
+                Vedi Trasformata 
+                <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
+              </a>
+              <div className="px-8 py-5 glass text-slate-300 font-semibold rounded-2xl flex items-center gap-4 border-white/10">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center font-black text-xs border border-white/10 shadow-lg">EB</div>
+                Edoardo Biestro
               </div>
             </div>
-            <div className="h-10 w-px bg-gray-800 hidden sm:block"></div>
-            <div className="text-left">
-              <div className="text-white font-semibold">IIS "Archimede"</div>
-              <div className="text-gray-500 text-sm">Treviglio (BG)</div>
+          </div>
+          
+          <div className="lg:col-span-5 hidden lg:block perspective-1000">
+            <div className="relative transform rotate-y-[-10deg] rotate-x-[5deg] hover:rotate-y-0 transition-transform duration-1000">
+              <div className="absolute -inset-10 bg-blue-500/10 rounded-[3rem] blur-3xl"></div>
+              <div className="relative glass p-2 rounded-[2.5rem] overflow-hidden shadow-2xl border-white/5">
+                <div className="bg-slate-950 rounded-[2.2rem] p-8 font-mono text-xs md:text-sm shadow-inner">
+                  <div className="flex gap-2 mb-10 opacity-50">
+                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                  </div>
+                  <div className="space-y-4">
+                    <p className="text-blue-500 font-bold">// BWT Algorithm Core</p>
+                    <p className="text-slate-300">def <span className="text-emerald-400 font-bold">transform</span>(text):</p>
+                    <p className="text-slate-500 ml-5">s = text + <span className="text-amber-400">"$"</span></p>
+                    <p className="text-slate-500 ml-5">table = sorted(s[i:] + s[:i]</p>
+                    <p className="text-slate-500 ml-15">for i in range(len(s)))</p>
+                    <p className="text-slate-500 ml-5">return <span className="text-amber-400">""</span>.join(r[-1] for r in table)</p>
+                    <p className="text-blue-400 italic"># Running bench: 0.130s</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-20 space-y-32">
+      <main className="max-w-7xl mx-auto px-6 py-40 space-y-56 relative z-10">
         
-        {/* Abstract Section */}
-        <section id="abstract" className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <SectionHeader 
-              icon={FileText} 
-              title="Abstract" 
-              subtitle="Uno sguardo d'insieme alla ricerca e ai risultati ottenuti." 
-            />
-            <div className="prose prose-invert max-w-none text-gray-300">
-              <p>
-                Questo documento presenta l'implementazione ottimizzata della trasformata di Burrows-Wheeler in Python, 
-                adottata per elaborare messaggi tramite socket. La soluzione adotta tecniche di ottimizzazione che consentono 
-                di eseguire l'algoritmo su una stringa di <strong>14.757 caratteri</strong> in meno di <strong>0.15 secondi</strong>.
+        {/* Sezione Abstract */}
+        <section id="abstract" className="scroll-mt-32">
+          <SectionHeader 
+            icon={FileText} 
+            title="Sintesi della Ricerca" 
+            subtitle="Obiettivi e metriche chiave raggiunte durante la fase di ottimizzazione."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div className="md:col-span-8 glass p-10 md:p-14 rounded-[3rem] group hover:border-blue-500/20 transition-all card-hover bg-gradient-to-br from-slate-900/50 to-slate-950/50">
+              <h3 className="text-3xl font-black mb-8 text-white group-hover:text-blue-400 transition-colors">Visione Tecnica</h3>
+              <p className="text-slate-400 leading-relaxed text-lg md:text-xl font-light mb-12">
+                Lo studio analizza l'implementazione in <span className="text-white font-medium">Python 3.12</span> della BWT. Attraverso l'uso di rotazioni efficienti e ordinamento nativo (Timsort), abbiamo abbattuto drasticamente la latenza, permettendo l'elaborazione di circa <span className="text-white font-medium">14.757 caratteri</span> in soli <span className="text-blue-400 font-bold">0.13 secondi</span>.
               </p>
-              <div className="mt-8 flex gap-4">
-                <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl flex-1 text-center">
-                  <div className="text-2xl font-bold text-blue-400">3.12.7</div>
-                  <div className="text-xs text-gray-500 uppercase">Python Version</div>
+              <div className="flex flex-wrap gap-12">
+                <div className="flex flex-col gap-1">
+                  <div className="text-5xl font-black text-white tracking-tighter">0.13<span className="text-blue-500 text-3xl">s</span></div>
+                  <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] font-black">Latenza Media</div>
                 </div>
-                <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl flex-1 text-center">
-                  <div className="text-2xl font-bold text-green-400">0.13s</div>
-                  <div className="text-xs text-gray-500 uppercase">Avg Execution</div>
+                <div className="flex flex-col gap-1">
+                  <div className="text-5xl font-black text-white tracking-tighter">TCP<span className="text-emerald-500 text-3xl">✓</span></div>
+                  <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] font-black">Protocollo Rete</div>
                 </div>
-                <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl flex-1 text-center">
-                  <div className="text-2xl font-bold text-purple-400">TCP</div>
-                  <div className="text-xs text-gray-500 uppercase">Socket Protocol</div>
+                <div className="flex flex-col gap-1">
+                  <div className="text-5xl font-black text-white tracking-tighter">14k+</div>
+                  <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] font-black">Payload Size</div>
                 </div>
               </div>
             </div>
-          </div>
-          <div className="relative group">
-             <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-             <div className="relative bg-gray-900 border border-gray-800 rounded-2xl p-8 overflow-hidden">
-                <div className="flex items-center gap-2 mb-4 text-gray-400 font-mono text-sm">
-                  <Terminal size={14} /> output_log.txt
-                </div>
-                <div className="font-mono text-sm space-y-1">
-                  <p className="text-green-400">[info] Initializing socket on 127.0.0.1:65432...</p>
-                  <p className="text-blue-400">[info] Loading BWT optimization module...</p>
-                  <p className="text-white">Processing input: "BWT_Optimized_Data"...</p>
-                  <p className="text-yellow-400">[performance] t1: 1715678400.12</p>
-                  <p className="text-yellow-400">[performance] t2: 1715678400.25</p>
-                  <p className="text-green-400 font-bold">[success] Delta: 0.130000s</p>
-                  <p className="text-purple-400">[info] Sending transformed packet via TCP stream.</p>
-                </div>
-             </div>
+            <div className="md:col-span-4 glass p-10 rounded-[3rem] flex flex-col justify-center bg-gradient-to-br from-blue-600/5 to-purple-600/5 border-white/5 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform duration-1000">
+                <Zap size={150} />
+              </div>
+              <div className="p-5 bg-blue-600 rounded-2xl w-fit mb-8 shadow-2xl shadow-blue-900/50 relative z-10">
+                <Zap size={28} className="text-white fill-white" />
+              </div>
+              <h4 className="text-2xl font-black text-white mb-4 relative z-10">Performance</h4>
+              <p className="text-slate-400 font-light leading-relaxed relative z-10 text-lg">
+                Utilizzo strategico di string-slicing per massimizzare il throughput su interpretatore CPython senza l'uso di estensioni esterne.
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* BWT Interactive Section */}
-        <section id="bwt">
+        {/* Strumento Visualizzatore BWT */}
+        <section id="bwt" className="scroll-mt-32">
           <SectionHeader 
             icon={Layers} 
-            title="Teoria della Trasformata" 
-            subtitle="La BWT riordina il testo per raggruppare caratteri simili, massimizzando l'efficacia degli algoritmi di compressione come bzip2." 
+            title="Algoritmo BWT" 
+            subtitle="Esplora come i dati vengono riorganizzati per facilitare la compressione."
+            color="emerald"
           />
           <BWTVisualizer />
         </section>
 
-        {/* Sockets and Performance */}
-        <section id="performance">
+        {/* Grafici di Performance */}
+        <section id="performance" className="scroll-mt-32">
           <SectionHeader 
-            icon={Network} 
-            title="Analisi Performance" 
-            subtitle="Confronto tra algoritmi di costruzione Suffix Array e linguaggi di programmazione." 
+            icon={Activity} 
+            title="Benchmark Analitici" 
+            subtitle="Confronto comparativo tra diverse implementazioni e linguaggi di sistema."
+            color="purple"
           />
           <PerformanceCharts />
         </section>
 
-        {/* Material & Methods */}
-        <section id="methods" className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <div>
+        {/* Sviluppo e Codice */}
+        <section id="methods" className="grid grid-cols-1 lg:grid-cols-2 gap-20">
+          <div className="flex flex-col justify-center">
             <SectionHeader 
-              icon={Box} 
-              title="Materiale e Metodi" 
-              subtitle="Strumenti utilizzati e tecniche di misurazione." 
+              icon={Code2} 
+              title="Sviluppo Core" 
+              subtitle="Snippet di codice e metodologie di misurazione temporale utilizzate."
             />
             <div className="space-y-6">
-              <div className="flex gap-4 p-4 rounded-xl bg-gray-900 border border-gray-800 hover:border-blue-500/30 transition-all">
-                <div className="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center text-blue-400 shrink-0">
-                  <ChevronRight />
-                </div>
+              <div className="glass p-8 rounded-[2rem] flex gap-8 items-start hover:bg-slate-800/40 transition-all card-hover border-white/5">
+                <div className="p-4 bg-blue-500/10 rounded-2xl text-blue-400 shadow-xl shadow-black/20"><Clock size={24} /></div>
                 <div>
-                  <h4 className="font-bold text-white mb-1">Visual Studio Code vs PyCharm</h4>
-                  <p className="text-sm text-gray-400">VS Code risulta molto più leggero. PyCharm utilizza fino a 10 volte la memoria RAM rispetto a VS Code.</p>
+                  <h4 className="font-bold text-white mb-2 text-xl tracking-tight">Profiling di Precisione</h4>
+                  <p className="text-slate-400 font-light leading-relaxed">Uso del modulo <code>time</code> per misurazioni nanometriche. Delta calcolato come <code>Δ = t2 - t1</code>.</p>
                 </div>
               </div>
-              <div className="flex gap-4 p-4 rounded-xl bg-gray-900 border border-gray-800 hover:border-purple-500/30 transition-all">
-                <div className="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center text-purple-400 shrink-0">
-                  <Clock />
-                </div>
+              <div className="glass p-8 rounded-[2rem] flex gap-8 items-start hover:bg-slate-800/40 transition-all card-hover border-white/5">
+                <div className="p-4 bg-emerald-500/10 rounded-2xl text-emerald-400 shadow-xl shadow-black/20"><Box size={24} /></div>
                 <div>
-                  <h4 className="font-bold text-white mb-1">Libreria 'time' di Python</h4>
-                  <p className="text-sm text-gray-400">Utilizzato <code>time.time()</code> per calcolare il delta di esecuzione: <code>Δ = t2 - t1</code>.</p>
+                  <h4 className="font-bold text-white mb-2 text-xl tracking-tight">Footprint IDE</h4>
+                  <p className="text-slate-400 font-light leading-relaxed">Analisi comparativa dell'uso RAM tra VS Code e PyCharm, preferendo il primo per l'agilità di test.</p>
                 </div>
               </div>
             </div>
           </div>
-          
-          <div className="bg-gray-950 rounded-2xl p-6 border border-gray-800 shadow-2xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-              <Code2 size={200} />
-            </div>
-            <h4 className="text-sm font-mono text-blue-400 mb-4 flex items-center gap-2">
-              <Terminal size={14} /> bwt_module.py
-            </h4>
-            <pre className="text-[12px] font-mono overflow-x-auto text-gray-300 leading-relaxed custom-scrollbar">
-              <code>{PYTHON_CODE_BWT}</code>
-            </pre>
-          </div>
-        </section>
-
-        {/* GUI Tkinter Section */}
-        <section id="gui">
-          <SectionHeader 
-            icon={MousePointer2} 
-            title="Integrazione GUI (Tkinter)" 
-            subtitle="Sviluppo di un'interfaccia utente intuitiva per l'utente finale." 
-          />
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {TKINTER_METHODS.map((method, i) => (
-              <div key={i} className="group p-4 bg-gray-900/50 border border-gray-800 rounded-xl hover:bg-blue-600/10 hover:border-blue-500/50 transition-all cursor-default">
-                <div className="text-blue-400 font-mono text-sm mb-2 group-hover:text-white transition-colors">
-                  {method.name}
-                </div>
-                <div className="text-xs text-gray-500 group-hover:text-gray-300">
-                  {method.description}
-                </div>
+          <div className="bg-slate-950 rounded-[3rem] overflow-hidden group shadow-2xl border border-white/5">
+            <div className="bg-slate-900/80 px-8 py-5 flex items-center justify-between border-b border-white/5">
+              <div className="flex items-center gap-3">
+                <Terminal size={16} className="text-blue-500" />
+                <span className="text-xs font-mono font-black text-slate-400 tracking-[0.2em] uppercase">bwt_optimizer.py</span>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Sockets Detailed */}
-        <section id="sockets">
-          <SectionHeader 
-            icon={Network} 
-            title="Architettura Socket" 
-            subtitle="I socket TCP forniscono un canale bidirezionale tra endpoint IP:Porta." 
-          />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-1 space-y-6">
-              <div className="p-6 bg-gray-900/80 border border-gray-800 rounded-2xl">
-                <h4 className="font-bold text-white mb-4 flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                  Server Configuration
-                </h4>
-                <ul className="space-y-3 text-sm text-gray-400">
-                  <li className="flex justify-between border-b border-gray-800 pb-2">
-                    <span>HOST</span>
-                    <span className="font-mono text-blue-400">127.0.0.1 (localhost)</span>
-                  </li>
-                  <li className="flex justify-between border-b border-gray-800 pb-2">
-                    <span>PORT</span>
-                    <span className="font-mono text-blue-400">65432 (IANA Ephemeral)</span>
-                  </li>
-                  <li className="flex justify-between border-b border-gray-800 pb-2">
-                    <span>Family</span>
-                    <span className="font-mono text-blue-400">AF_INET (IPv4)</span>
-                  </li>
-                  <li className="flex justify-between">
-                    <span>Type</span>
-                    <span className="font-mono text-blue-400">SOCK_STREAM (TCP)</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="p-6 bg-gradient-to-br from-blue-600/20 to-purple-600/20 border border-blue-500/30 rounded-2xl text-center">
-                 <p className="text-sm text-gray-300 italic font-light">
-                   "Il server crea un socket TCP, lo associa all'indirizzo HOST:PORT e si mette in ascolto in attesa di connessioni."
-                 </p>
+              <div className="flex gap-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
               </div>
             </div>
-            <div className="lg:col-span-2 bg-gray-950 rounded-2xl p-6 border border-gray-800 shadow-2xl">
-              <h4 className="text-sm font-mono text-green-400 mb-4 flex items-center gap-2">
-                <Terminal size={14} /> server.py
-              </h4>
-              <pre className="text-[12px] font-mono overflow-x-auto text-gray-300 leading-relaxed custom-scrollbar">
-                <code>{PYTHON_CODE_SERVER}</code>
+            <div className="p-8 overflow-x-auto scrollbar-hide">
+              <pre className="text-sm md:text-base font-mono text-slate-300 leading-relaxed">
+                <code>{PYTHON_CODE_BWT}</code>
               </pre>
             </div>
           </div>
         </section>
 
-        {/* Bibliography Section */}
-        <section id="bibliography">
+        {/* Architettura Socket */}
+        <section id="sockets" className="scroll-mt-32">
+          <SectionHeader 
+            icon={Server} 
+            title="Architettura di Rete" 
+            subtitle="Comunicazione Client-Server basata su protocollo TCP/IP per l'integrità dei pacchetti."
+            color="blue"
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+             <div className="lg:col-span-1 space-y-8">
+                <div className="glass p-10 rounded-[3rem] border-l-[6px] border-l-blue-600 bg-slate-900/40">
+                  <h4 className="text-2xl font-black text-white mb-8 tracking-tighter uppercase">Rete Parametrizzata</h4>
+                  <div className="space-y-6">
+                    {[
+                      { l: "Protocollo", v: "TCP/IP" },
+                      { l: "Indirizzo", v: "127.0.0.1" },
+                      { l: "Porta", v: "65432" },
+                      { l: "MTU Buffer", v: "1024 Bytes" }
+                    ].map((item, i) => (
+                      <div key={i} className="flex justify-between items-center text-sm border-b border-white/5 pb-4 last:border-0">
+                        <span className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{item.l}</span>
+                        <span className="text-blue-400 font-mono font-bold">{item.v}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="p-10 bg-blue-600 rounded-[3rem] shadow-2xl shadow-blue-900/40 text-white group overflow-hidden relative">
+                  <Network size={100} className="absolute -bottom-4 -right-4 opacity-10 group-hover:scale-125 transition-transform duration-1000" />
+                  <p className="text-2xl font-black leading-tight italic tracking-tight relative z-10">
+                    "TCP garantisce che nessun frammento della BWT vada perso durante il transito."
+                  </p>
+                </div>
+             </div>
+             <div className="lg:col-span-2 bg-slate-950 rounded-[3rem] overflow-hidden shadow-2xl border border-white/5">
+                <div className="bg-slate-900/80 px-8 py-5 border-b border-white/5 flex items-center gap-3">
+                  <Terminal size={16} className="text-emerald-500" />
+                  <span className="text-xs font-mono font-black text-slate-400 tracking-[0.2em] uppercase">socket_server.py</span>
+                </div>
+                <div className="p-8 overflow-x-auto">
+                  <pre className="text-sm md:text-base font-mono text-slate-300 leading-relaxed">
+                    <code>{PYTHON_CODE_SERVER}</code>
+                  </pre>
+                </div>
+             </div>
+          </div>
+        </section>
+
+        {/* Bibliografia */}
+        <section id="bibliography" className="scroll-mt-32">
           <SectionHeader 
             icon={BookOpen} 
-            title="Bibliografia" 
-            subtitle="Fonti accademiche e documentazione tecnica consultata per la ricerca." 
+            title="Riferimenti Accademici" 
+            subtitle="Fonti scientifiche e documentazione tecnica consultata per lo sviluppo."
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {BIBLIOGRAPHY.map((item, i) => (
-              <div key={i} className="bg-gray-900/40 border border-gray-800 p-6 rounded-2xl hover:border-blue-500/30 transition-all flex flex-col justify-between">
-                <div>
-                  <h4 className="text-white font-bold mb-2 flex items-start gap-2">
-                    <div className="mt-1"><LinkIcon size={14} className="text-blue-400" /></div>
+              <div key={i} className="glass p-10 rounded-[3rem] hover:bg-slate-800/40 transition-all border-white/5 flex flex-col justify-between group card-hover relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-8 text-blue-500/5 rotate-12 group-hover:rotate-0 transition-transform">
+                  <LinkIcon size={120} />
+                </div>
+                <div className="relative z-10">
+                  <div className="w-14 h-14 bg-slate-800 rounded-2xl flex items-center justify-center text-slate-500 group-hover:text-blue-400 transition-all mb-8 shadow-xl">
+                    <LinkIcon size={24} />
+                  </div>
+                  <h4 className="text-white font-black text-xl mb-4 leading-tight group-hover:text-blue-400 transition-colors tracking-tight">
                     {item.title}
                   </h4>
-                  <p className="text-sm text-gray-400 mb-1">{item.author} ({item.year})</p>
-                  <p className="text-xs text-gray-500 italic">{item.source}</p>
+                  <p className="text-slate-400 mb-2 font-light">{item.author}</p>
+                  <p className="text-[10px] text-slate-600 font-black uppercase tracking-[0.2em]">{item.year} — {item.source}</p>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Conclusion */}
-        <section id="conclusion" className="text-center py-20 bg-gray-900/20 rounded-[3rem] border border-gray-800/50 px-10">
-          <h2 className="text-4xl font-bold mb-6 text-white">Conclusione</h2>
-          <p className="text-xl text-gray-400 max-w-4xl mx-auto leading-relaxed">
-            L'integrazione di un algoritmo complesso come la <strong>BWT</strong> in un'architettura <strong>socket</strong> in Python ha dimostrato come l'ottimizzazione del codice possa ridurre i tempi di esecuzione fino a renderli quasi istantanei (0.13s), fornendo al contempo un'interfaccia grafica Tkinter moderna e intuitiva.
+        {/* Conclusione */}
+        <section className="relative py-32 px-12 glass rounded-[4rem] overflow-hidden text-center border-white/5 bg-gradient-to-b from-blue-600/10 to-transparent">
+          <h2 className="text-6xl md:text-8xl font-black mb-10 text-white tracking-tighter uppercase">Oltre i Dati</h2>
+          <p className="text-xl md:text-2xl text-slate-400 max-w-4xl mx-auto leading-relaxed font-light mb-16 px-4">
+            L'integrazione di algoritmi avanzati con architetture di rete distribuite dimostra come la sinergia tra software efficiente e infrastruttura solida sia la chiave per il futuro del cloud computing.
           </p>
+          <div className="w-32 h-2 bg-blue-600 mx-auto rounded-full shadow-2xl shadow-blue-500/50"></div>
         </section>
 
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-gray-800 py-12 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-4">
-          <div>
-            <div className="text-white font-bold text-lg mb-2">Edoardo Biestro</div>
-            <div className="text-gray-500 text-sm">
-              © 2025 - Progetto Laboratorio di Informatica. IIS "Archimede" Treviglio.
+      <footer className="border-t border-white/5 bg-slate-950/80 py-24 px-10 relative z-20">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-16">
+          <div className="text-center md:text-left">
+            <div className="flex items-center gap-3 mb-6 justify-center md:justify-start">
+              <span className="text-2xl text-white font-black tracking-tighter uppercase">Edoardo Biestro</span>
             </div>
+            <p className="text-slate-500 text-sm max-w-sm leading-relaxed font-medium">
+              IS Archimede Treviglio (BG)
+            </p>
+          </div>
+          <div className="flex flex-col items-center md:items-end gap-3">
+            <div className="text-blue-500 text-[10px] uppercase tracking-[0.4em] font-black bg-blue-500/10 px-4 py-2 rounded-full border border-blue-500/20">Archimede Treviglio</div>
           </div>
         </div>
       </footer>
