@@ -22,7 +22,6 @@ import {
 import { BWTVisualizer } from './components/BWTVisualizer';
 import { PerformanceCharts } from './components/PerformanceCharts';
 import { PYTHON_CODE_BWT, PYTHON_CODE_SERVER, TKINTER_METHODS, BIBLIOGRAPHY } from './constants';
-import ASMRStaticBackground from './components/ui/asmr-background';
 
 const App: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -66,8 +65,12 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen selection:bg-blue-500/30">
-      {/* Background Interattivo ad Alta Densità */}
-      <ASMRStaticBackground />
+      {/* Sfondo Gradiente Blu Moderno */}
+      <div className="fixed inset-0 -z-10 bg-[#020617] overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-600/10 blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-900/20 blur-[120px]" />
+        <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] rounded-full bg-purple-600/5 blur-[100px]" />
+      </div>
 
       {/* Navigazione Dinamica */}
       <nav className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 px-6 ${isScrolled ? 'py-4' : 'py-8'}`}>
@@ -253,7 +256,7 @@ const App: React.FC = () => {
                 <div className="p-4 bg-emerald-500/10 rounded-2xl text-emerald-400 shadow-xl shadow-black/20"><Box size={24} /></div>
                 <div>
                   <h4 className="font-bold text-white mb-2 text-xl tracking-tight">Footprint IDE</h4>
-                  <p className="text-slate-400 font-light leading-relaxed">Analisi comparativa dell'uso RAM tra VS Code e PyCharm, preferendo il primo per l'agilità di test.</p>
+                  <p className="text-slate-400 font-light relaxed leading-relaxed">Analisi comparativa dell'uso RAM tra VS Code e PyCharm, preferendo il primo per l'agilità di test.</p>
                 </div>
               </div>
             </div>
